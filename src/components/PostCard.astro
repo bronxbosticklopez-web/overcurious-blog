@@ -1,0 +1,37 @@
+---
+import { SECTIONS } from '../consts';
+import FormattedDate from './FormattedDate.astro';
+import Icon from './Icon.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { post: CollectionEntry<'posts'>; }
+const { post } = Astro.props;
+const { title, section, publishDate, hook, foundational, topic } = post.data;
+const href = `/${section}/${post.id}/`;
+const search = `${title} ${hook} ${topic ?? ''}`.toLowerCase();
+---
+<article class="card reveal" data-section={section}
+  data-title={title.toLowerCase()} data-date={publishDate.toISOString()} data-search={search}>
+  <a class="card-link" href={href}>
+    {foundational && <p class="mono eyebrow">Start here</p>}
+    <p class="mono card-meta">
+      <span class="card-section">{SECTIONS[section].label}</span>
+      <span class="card-dot">·</span>
+      <FormattedDate date={publishDate} />
+    </p>
+    <h3 class="card-title">{title}</h3>
+    <p class="card-dek">{hook}</p>
+    <span class="card-more mono">Read <Icon name="arrow-right" /></span>
+  </a>
+</article>
+
+<style>
+  .card { border-top: 2px solid var(--accent); padding-top: var(--s-4); }
+  .card-link { display: block; color: inherit; }
+  .card-meta { color: var(--muted); display: flex; gap: var(--s-2); align-items: center; margin: 0 0 var(--s-2); }
+  .card-section { color: var(--accent); }
+  .card-title { margin: 0 0 var(--s-2); transition: color var(--dur) var(--ease); }
+  .card-link:hover .card-title { color: var(--accent); }
+  .card-dek { color: var(--ink-2); font-size: 17px; margin: 0 0 var(--s-3); max-width: 54ch; }
+  .card-more { color: var(--accent); display: inline-flex; align-items: center; gap: 5px; }
+</style>

@@ -1,0 +1,57 @@
+---
+import { SITE } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const items = [
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about/' },
+];
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
+---
+<header class="site-nav">
+  <div class="wrap wrap-wide nav-inner">
+    <a class="wordmark" href="/">{SITE.title}</a>
+    <nav aria-label="Primary">
+      <ul>
+        {items.map((it) => (
+          <li>
+            <a href={it.href} aria-current={isCurrent(it.href) ? 'page' : undefined}>{it.label}</a>
+          </li>
+        ))}
+        <li>
+          <a href={SITE.tiktok} rel="me">TikTok</a>
+        </li>
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .site-nav { border-bottom: 1px solid var(--line); }
+  .nav-inner {
+    display: flex; align-items: center; gap: var(--s-4);
+    min-height: 60px; padding-block: var(--s-2);
+  }
+  .wordmark {
+    font-family: var(--font-display); font-size: 23px; color: var(--ink);
+    letter-spacing: -0.01em; white-space: nowrap;
+  }
+  nav { margin-left: auto; }
+  nav ul { display: flex; gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
+  nav a {
+    font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-2); padding: var(--s-2) 0;
+  }
+  nav a:hover, nav a:focus-visible { color: var(--accent); }
+  nav a[aria-current="page"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+  @media (max-width: 560px) {
+    .nav-inner { flex-wrap: wrap; gap: var(--s-3); min-height: 0; }
+    nav { margin-left: 0; width: 100%; order: 3; }
+    nav ul { gap: var(--s-4); }
+    .theme-toggle { margin-left: auto; }
+    .wordmark { font-size: 21px; }
+  }
+</style>

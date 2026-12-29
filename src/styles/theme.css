@@ -1,0 +1,82 @@
+/* ============================================================
+   Overcurious — theme.css  (design tokens ONLY)
+   One place for every color, font, and spacing value.
+   Sections re-skin by overriding tokens under [data-section].
+   Brand = "bioluminescent": teal glow (body/premed) + violet (cosmos)
+   on near-black. Dark is the default; light is available via toggle.
+   ============================================================ */
+
+:root {
+  /* ---- Type: two fonts per section (display swaps per section; body is shared) ---- */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif; /* premed default */
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-label: var(--font-body);
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --fs-label: 12px;
+  --fs-body: 20px;
+  --fs-lead: 22px;
+  --fs-h3: clamp(26px, 4vw, 33px);
+  --fs-h2: clamp(30px, 5vw, 46px);
+  --fs-h1: clamp(38px, 7vw, 64px);
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+
+  --measure: 66ch;
+  --wrap: 720px;
+  --wrap-wide: 960px;
+
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur: 200ms;
+
+  /* ---- Color: LIGHT palette (toggle only; dark is default — see below) ---- */
+  --paper: #FAFAFA;
+  --paper-2: #F0F0F2;
+  --card: #FFFFFF;
+  --ink: #16171A;
+  --ink-2: #3A3B40;
+  --muted: #61636B;
+  --line: rgba(22, 23, 26, .14);
+  --line-2: rgba(22, 23, 26, .34);
+
+  /* Accents. premed = teal (body), cosmology = violet (cosmos).
+     Light values are darkened to clear 4.5:1 AA as link text on light paper. */
+  --accent-premed: #0F766E;   /* teal, 5.24:1 on #FAFAFA */
+  --accent-astro: #6B34FF;    /* violet, AA on light paper */
+  --accent: var(--accent-premed);
+
+  /* Button FILLS: white text sits on these, so they stay deep in both themes. */
+  --accent-solid-premed: #0F766E;   /* white text 5.47:1 */
+  --accent-solid-astro: #6B34FF;    /* white text 4.81:1 */
+  --accent-solid: var(--accent-solid-premed);
+}
+
+/* ---- Section skin (premed only — cosmology/space section removed) ---- */
+[data-section="premed"] {
+  --accent: var(--accent-premed);
+  --accent-solid: var(--accent-solid-premed);
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+}
+
+/* ============================================================
+   DARK theme — the brand default. Deep space near-black to match
+   the Overcurious banner/avatar. --accent brightens to the glowing
+   teal/violet; --accent-solid stays deep so white-on-button holds.
+   Applies when the OS prefers dark AND the reader hasn't forced light,
+   OR when the reader (or the default) sets data-theme="dark".
+   ============================================================ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0B0F16; --paper-2: #141922; --card: #11161E;
+    --ink: #ECEAE4; --ink-2: #B6B4AC; --muted: #949289;
+    --line: rgba(236, 234, 228, .14); --line-2: rgba(236, 234, 228, .30);
+    --accent-premed: #2EE6C8; --accent-astro: #B69CFF;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0B0F16; --paper-2: #141922; --card: #11161E;
+  --ink: #ECEAE4; --ink-2: #B6B4AC; --muted: #949289;
+  --line: rgba(236, 234, 228, .14); --line-2: rgba(236, 234, 228, .30);
+  --accent-premed: #2EE6C8; --accent-astro: #B69CFF;
+}

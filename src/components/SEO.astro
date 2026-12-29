@@ -1,0 +1,39 @@
+---
+import { SITE } from '../consts';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { post: CollectionEntry<'posts'>; ogImage: string; }
+const { post, ogImage } = Astro.props;
+const { title, hook, section, publishDate, updatedDate, author, topic, sources } = post.data;
+const isPremed = section === 'premed';
+
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const jsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': isPremed ? 'MedicalWebPage' : 'Article',
+  headline: title,
+  description: hook,
+  datePublished: publishDate.toISOString(),
+  dateModified: (updatedDate ?? publishDate).toISOString(),
+  inLanguage: SITE.lang,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  author: { '@type': 'Person', name: author },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.title,
+    logo: { '@type': 'ImageObject', url: new URL('/og-default.png', Astro.site).toString() },
+  },
+  image: new URL(ogImage, Astro.site).toString(),
+};
+if (isPremed) {
+  jsonLd.about = [{ '@type': 'MedicalEntity', name: topic || title }];
+  if (sources.length) {
+    jsonLd.citation = sources.map((s) => ({
+      '@type': 'CreativeWork',
+      name: s.title,
+      ...(s.url ? { url: s.url } : {}),
+    }));
+  }
+}
+---
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />

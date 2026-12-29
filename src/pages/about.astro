@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+---
+<Base
+  title="About"
+  description={`About ${SITE.title} — ${SITE.tiktokHandle}. Short, honest explainers on how your body actually works.`}
+>
+  <article class="about wrap">
+    <p class="mono eyebrow">About</p>
+    <h1 class="about-title">The bites, and who writes them</h1>
+
+    {SITE.portrait && (
+      <img class="portrait" src={SITE.portrait} width="180" height="180" alt={`Portrait of ${SITE.author}`} />
+    )}
+
+    <div class="prose">
+      <p class="bridge">
+        The science your body runs on, in small enough doses to actually keep.
+      </p>
+
+      <p>
+        I make short explainers — the kind that start as a 60-second TikTok and turn out to
+        need more room. One subject, one obsession: how the human body actually works, explained
+        as a mechanism instead of a vocabulary test.
+      </p>
+      <p>
+        From a single broken gene to why a fever helps, the goal is the same — take something that
+        sounds like memorization and show the machinery underneath it.
+      </p>
+
+      <!-- POV / stated point of view -->
+      <p>
+        The point of view: curiosity beats mystique. A real mechanism is more astonishing than a
+        vague one. Every piece cites its sources and says plainly that it's an educational
+        explainer, not medical advice.
+      </p>
+
+      <p>
+        Written by <strong>{SITE.author}</strong>. New here? Head back to the
+        <a class="prose-link" href="/">home page</a> to start reading, or watch the short versions
+        on TikTok: <a class="prose-link" href={SITE.tiktok}>{SITE.tiktokHandle}</a>.
+      </p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .about { padding-block: var(--s-8) 0; }
+  .about-title { max-width: 16ch; margin: var(--s-3) 0 var(--s-6); }
+  .portrait { border-radius: 6px; margin-bottom: var(--s-6); border: 1px solid var(--line); }
+  .bridge {
+    font-family: var(--font-display); font-size: var(--fs-h3);
+    color: var(--ink); font-style: italic; max-width: 24ch; margin-bottom: var(--s-6);
+  }
+  .prose-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>

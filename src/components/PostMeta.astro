@@ -1,0 +1,19 @@
+---
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+  author: string;
+  publishDate: Date;
+  updatedDate?: Date;
+}
+const { author, publishDate, updatedDate } = Astro.props;
+---
+<p class="post-meta mono muted">
+  <FormattedDate date={publishDate} />
+  {updatedDate && <> · Updated <FormattedDate date={updatedDate} /></>}
+  <> · {author}</>
+</p>
+
+<style>
+  .post-meta { display: block; margin: 0 0 var(--s-7); letter-spacing: 0.1em; }
+</style>

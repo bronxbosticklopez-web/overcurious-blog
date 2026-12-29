@@ -1,0 +1,77 @@
+---
+import { SITE } from '../consts';
+
+interface Props {
+  title: string;
+  description: string;
+  keywords?: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description, keywords, ogImage = '/og-default.png', type = 'website' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogUrl = new URL(ogImage, Astro.site);
+const fullTitle = title === SITE.title ? title : `${title} · ${SITE.title}`;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+
+<!-- Pre-paint: mark JS present (for reveal animations) and apply the saved light/dark
+     choice before first paint so there's no flash. No-JS users see all content. -->
+<script is:inline>
+  (function () {
+    document.documentElement.classList.add('js');
+    // Dark is the brand default; honor a saved 'light' choice if the reader toggled it.
+    try {
+      var t = localStorage.getItem('theme') || 'dark';
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{keywords && <meta name="keywords" content={keywords} />}
+<link rel="canonical" href={canonical} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+<!-- OpenGraph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogUrl} />
+
+<!-- Fonts: Newsreader (display) + Source Serif 4 (body). font-display: swap.
+     Only network call besides Buttondown on submit. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
+  rel="stylesheet"
+/>
+
+<!-- Cloudflare Web Analytics — cookieless, no consent banner. Renders ONLY when a token
+     is set in src/consts.ts, so nothing loads (and no privacy footprint) until then. -->
+{SITE.cloudflareAnalyticsToken && (
+  <script
+    defer
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={`{"token": "${SITE.cloudflareAnalyticsToken}"}`}
+  ></script>
+)}

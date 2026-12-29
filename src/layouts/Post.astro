@@ -1,0 +1,103 @@
+---
+import Base from './Base.astro';
+import Signup from '../components/Signup.astro';
+import PostMeta from '../components/PostMeta.astro';
+import SEO from '../components/SEO.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, SECTIONS } from '../consts';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { post: CollectionEntry<'posts'>; }
+const { post } = Astro.props;
+const { title, hook, section, publishDate, updatedDate, author, tiktokUrl, sources, ogImage } = post.data;
+const isPremed = section === 'premed';
+
+// "Start here" — the foundational post(s) in this section, excluding the current one.
+const startHere = (
+  await getCollection(
+    'posts',
+    (p) => p.data.section === section && p.data.foundational && !p.data.draft && p.id !== post.id,
+  )
+).slice(0, 2);
+
+const watchUrl = tiktokUrl || SITE.tiktok;
+const og = ogImage || `/og/${post.id}.png`;
+---
+<Base title={title} description={hook} type="article" ogImage={og} section={section}
+      keywords={SECTIONS[section].keywords}>
+  <article class="post wrap">
+    <p class="mono post-kicker">
+      <a href={SECTIONS[section].href} class="post-section">{SECTIONS[section].label}</a>
+    </p>
+    <h1 class="post-title">{title}</h1>
+    <PostMeta author={author} publishDate={publishDate} updatedDate={updatedDate} />
+
+    <!-- Start here: foundational reading in this section (auto, no related-post widget). -->
+    {startHere.length > 0 && (
+      <nav class="starthere" aria-label="Start here">
+        <p class="mono eyebrow">Start here</p>
+        <ul>
+          {startHere.map((p) => (
+            <li>
+              <a class="starthere-link" href={`/${p.data.section}/${p.id}/`}>{p.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <!-- Body: ## The Hook → ## The Science → ## Why It Matters (owner fills these). -->
+    <div class="prose">
+      <slot />
+    </div>
+
+    <!-- Sources + disclaimer (required & visible on every premed post). -->
+    {(isPremed || sources.length > 0) && (
+      <section class="sources" aria-labelledby="sources-h">
+        <h2 id="sources-h" class="sources-h mono">Sources</h2>
+        {sources.length > 0 ? (
+          <ul class="sources-list">
+            {sources.map((s) => (
+              <li>{s.url ? <a class="ulink" href={s.url}>{s.title}</a> : <span>{s.title}</span>}</li>
+            ))}
+          </ul>
+        ) : (
+          <p class="muted">TODO: add sources for this post (required before publishing a premed explainer).</p>
+        )}
+        {isPremed && <p class="disclaimer">This is an educational explainer, not medical advice.</p>}
+      </section>
+    )}
+
+    <!-- Watch the 60-second version -->
+    <p class="watch">
+      <a class="ulink" href={watchUrl}><Icon name="play" /> Watch the 60-second version on TikTok</a>
+    </p>
+
+    <!-- Inline signup (end of article, never earlier). -->
+    <Signup />
+  </article>
+
+  <SEO post={post} ogImage={og} />
+</Base>
+
+<style>
+  .post { padding-top: var(--s-7); }
+  .post-kicker { margin: 0 0 var(--s-3); }
+  .post-section { color: var(--accent); }
+  .post-title { max-width: 20ch; margin-bottom: var(--s-4); }
+
+  .starthere { max-width: var(--measure); margin: 0 0 var(--s-7); border-left: 3px solid var(--accent); padding-left: var(--s-4); }
+  .starthere ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-2); }
+  .starthere-link { font-family: var(--font-display); font-size: var(--fs-h3); color: var(--ink); }
+  .starthere-link:hover { color: var(--accent); }
+
+  .sources { border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: var(--s-5); margin: var(--s-8) 0 var(--s-5); max-width: var(--measure); }
+  .sources-h { color: var(--muted); margin: 0 0 var(--s-3); }
+  .sources-list { margin: 0; padding-left: 1.2em; }
+  .sources-list li { margin-bottom: var(--s-2); }
+  .disclaimer { margin: var(--s-4) 0 0; font-style: italic; color: var(--ink-2); font-size: 16px; }
+
+  .watch { max-width: var(--measure); margin: var(--s-6) 0; font-size: 18px; }
+  .watch .icon { color: var(--accent); }
+</style>

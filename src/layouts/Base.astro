@@ -1,0 +1,64 @@
+---
+import '../styles/global.css';
+import BaseHead from '../components/BaseHead.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import StickyBar from '../components/StickyBar.astro';
+import { SITE } from '../consts';
+
+interface Props {
+  title: string;
+  description: string;
+  keywords?: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+  /** sets accent color context for the whole page */
+  section?: 'premed';
+}
+const { title, description, keywords, ogImage, type, section } = Astro.props;
+---
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <BaseHead title={title} description={description} keywords={keywords} ogImage={ogImage} type={type} />
+  </head>
+  <body data-section={section}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <StickyBar />
+
+    <!-- Scroll reveal for .reveal cards. Honors reduced-motion (CSS handles that). -->
+    <script is:inline>
+      (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var els = document.querySelectorAll('.reveal');
+        if (reduce || !('IntersectionObserver' in window)) {
+          els.forEach(function (el) { el.classList.add('in'); });
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e, i) {
+            if (e.isIntersecting) {
+              setTimeout(function () { e.target.classList.add('in'); }, i * 40);
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+        els.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
+
+    <style>
+      .skip {
+        position: absolute; left: -999px; top: 0; z-index: 100;
+        background: var(--accent); color: var(--paper);
+        padding: var(--s-2) var(--s-4); font-family: var(--font-mono); font-size: 13px;
+      }
+      .skip:focus { left: var(--s-3); top: var(--s-3); }
+    </style>
+  </body>
+</html>

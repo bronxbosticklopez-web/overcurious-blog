@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro';
+// Light/dark toggle. Sets data-theme on <html> + remembers the choice in localStorage.
+// Pre-paint script in BaseHead applies the saved choice before first paint (no flash).
+---
+<button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+  <Icon name="moon" class="i-dark" />
+  <Icon name="sun" class="i-light" />
+</button>
+
+<style>
+  /* Button box only. Icon visibility lives in global.css because <Icon> is a
+     separate component (Astro's scoped styles can't reach its SVG). */
+  .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; padding: 0;
+    background: none; border: none; color: var(--ink-2); cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--accent); }
+</style>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function current() {
+      var attr = document.documentElement.getAttribute('data-theme');
+      if (attr) return attr;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>

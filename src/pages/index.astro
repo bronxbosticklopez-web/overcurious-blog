@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import Signup from '../components/Signup.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../consts';
+import { getCollection } from 'astro:content';
+
+// Single-topic blog: home is the archive. Newest first (matches the client "Most recent" default).
+const posts = (await getCollection('posts', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
+);
+---
+<Base title={SITE.title} description={SITE.description}>
+  <header class="masthead wrap wrap-wide">
+    <p class="mono eyebrow">Explainers · {SITE.tiktokHandle}</p>
+    <h1 class="mast-title">{SITE.title}</h1>
+    <p class="mast-sub lead">
+      Deep science in small doses — short, honest explainers on how your body actually works.
+      The 60-second TikTok, written out so it sticks.
+    </p>
+  </header>
+
+  <div class="wrap wrap-wide home">
+    {posts.length > 0 && (
+      <>
+        <!-- Search + sort. Hidden without JS (filters need it); the full list still shows. -->
+        <div class="filters" role="search">
+          <label class="sr-only" for="post-search">Search explainers</label>
+          <span class="filter-search">
+            <Icon name="search" class="filter-icon" />
+            <input id="post-search" type="search" inputmode="search" autocomplete="off"
+                   placeholder="Search explainers…" />
+          </span>
+          <label class="sr-only" for="post-sort">Sort</label>
+          <select id="post-sort">
+            <option value="recent">Most recent</option>
+            <option value="oldest">Oldest</option>
+            <option value="az">A–Z (title)</option>
+          </select>
+          <span id="post-count" class="mono muted" aria-live="polite"></span>
+        </div>
+
+        <div id="post-grid" class="post-grid">
+          {posts.map((p) => <PostCard post={p} />)}
+        </div>
+        <p id="post-empty" class="muted" hidden>No explainers match your search.</p>
+      </>
+    )}
+    {posts.length === 0 && <p class="muted">No posts yet — check back soon.</p>}
+
+    <div class="home-signup"><Signup /></div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var grid = document.getElementById('post-grid');
+      if (!grid) return;
+      var q = document.getElementById('post-search');
+      var sort = document.getElementById('post-sort');
+      var count = document.getElementById('post-count');
+      var empty = document.getElementById('post-empty');
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+
+      function revealAll() { cards.forEach(function (c) { c.classList.add('in'); }); }
+
+      function apply() {
+        var term = (q.value || '').trim().toLowerCase();
+        var visible = [];
+        cards.forEach(function (c) {
+          var match = !term || (c.getAttribute('data-search') || '').indexOf(term) !== -1;
+          c.hidden = !match;
+          if (match) visible.push(c);
+        });
+        var mode = sort.value;
+        visible.sort(function (a, b) {
+          if (mode === 'az') {
+            return (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
+          }
+          var da = a.getAttribute('data-date') || '', db = b.getAttribute('data-date') || '';
+          if (da === db) return 0;
+          return mode === 'oldest' ? (da < db ? -1 : 1) : (da > db ? -1 : 1);
+        });
+        visible.forEach(function (c) { grid.appendChild(c); });
+        if (count) count.textContent = visible.length + (visible.length === 1 ? ' explainer' : ' explainers');
+        if (empty) empty.hidden = visible.length !== 0;
+      }
+
+      q.addEventListener('input', function () { revealAll(); apply(); });
+      sort.addEventListener('change', function () { revealAll(); apply(); });
+      apply(); // initial: order already matches server, so no reflow / stagger preserved
+    })();
+  </script>
+</Base>
+
+<style>
+  .masthead { padding-block: var(--s-8) var(--s-6); border-bottom: 2px solid var(--ink); }
+  .mast-title { font-size: var(--fs-h1); margin: var(--s-3) 0 var(--s-4); }
+  .mast-sub { max-width: 58ch; }
+
+  .home { padding-top: var(--s-7); }
+
+  /* Filter bar — only functional with JS, so hide it otherwise (the list still shows). */
+  .filters { display: none; }
+  :root.js .filters {
+    display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-bottom: var(--s-7);
+  }
+  .filter-search { position: relative; flex: 1 1 240px; display: inline-flex; align-items: center; }
+  .filter-search :global(.filter-icon) {
+    position: absolute; left: var(--s-3); width: 18px; height: 18px; color: var(--muted); pointer-events: none;
+  }
+  .filters input[type="search"] {
+    width: 100%; min-height: 44px; padding: 0 var(--s-4) 0 calc(var(--s-4) + 18px);
+    font-family: var(--font-body); font-size: 17px; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line-2); border-radius: 4px;
+  }
+  .filters select {
+    min-height: 44px; padding: 0 var(--s-3); cursor: pointer;
+    font-family: var(--font-label); font-weight: 600; font-size: 13px;
+    color: var(--ink); background: var(--card); border: 1px solid var(--line-2); border-radius: 4px;
+  }
+  .filters input:focus-visible, .filters select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #post-count { margin-left: auto; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .post-grid { display: grid; grid-template-columns: 1fr; gap: var(--s-7); }
+  .post-grid .card[hidden] { display: none; }
+  @media (min-width: 760px) { .post-grid { grid-template-columns: 1fr 1fr; gap: var(--s-7) var(--s-6); } }
+  .home-signup { max-width: var(--wrap); margin-top: var(--s-9); }
+  @media (max-width: 500px) { #post-count { margin-left: 0; width: 100%; } }
+</style>
