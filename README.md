@@ -45,9 +45,13 @@ Every explainer has the same four parts, so you always know what you're getting:
 |---|---|
 | ![Searching for "sleep" narrows the list to three explainers](docs/screenshots/search.png) | ![The home page in the light theme](docs/screenshots/home-light.png) |
 
-| An explainer | On a phone |
-|---|---|
-| ![The brain freeze explainer on a computer](docs/screenshots/article.png) | <img src="docs/screenshots/mobile.png" width="260" alt="The brain freeze explainer on a phone"> |
+<table>
+  <tr><th>An explainer</th><th>On a phone</th></tr>
+  <tr>
+    <td width="74%"><img src="docs/screenshots/article.png" width="100%" alt="The brain freeze explainer on a computer"></td>
+    <td width="26%"><img src="docs/screenshots/mobile.png" width="100%" alt="The brain freeze explainer on a phone"></td>
+  </tr>
+</table>
 
 ## Built with
 
