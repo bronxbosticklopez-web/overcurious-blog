@@ -36,7 +36,7 @@ publishDate: 2026-08-01  # the day you publish, YYYY-MM-DD
 foundational: false      # set true on ONE post = its "Start here"
 # updatedDate: 2026-09-01   # optional, only if you revise it later
 # topic: "The medical subject"   # helps Google (e.g. "Fever / thermoregulation")
-tiktokUrl: "https://www.tiktok.com/@thebitesofmedicine/video/PASTE-ID"
+tiktokUrl: "https://www.tiktok.com/@.overcurious/video/PASTE-ID"
 sources:                 # REQUIRED — cite where each claim comes from
   - title: "Source name (e.g. NIH / a textbook / a paper)"
     url: https://example.com/source
